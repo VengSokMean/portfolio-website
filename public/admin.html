@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Portfolio Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Battambang', 'Inter', sans-serif; }
+        .admin-container { max-width: 1200px; margin: 8rem auto 4rem; padding: 0 2rem; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .project-table { width: 100%; border-collapse: collapse; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 1rem; }
+        .project-table th, .project-table td { padding: 1rem 1.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .project-table th { background: var(--border); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .badge { background: var(--border); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; text-transform: capitalize; }
+        .actions { display: flex; gap: 0.5rem; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; border: 1px solid var(--border); background: none; color: var(--text-primary); transition: var(--transition); }
+        .btn-edit:hover { background: #3498db; color: white; border-color: #3498db; }
+        .btn-delete:hover { background: #e74c3c; color: white; border-color: #e74c3c; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-primary); border: 1px solid var(--border); padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .form-control { width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font-family: inherit; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <a href="index.html" class="logo">Veng Sok Mean<span style="font-weight:300; font-size:0.9rem; margin-left:5px;">/ ADMIN</span></a>
+            <a href="index.html" class="btn btn-secondary" style="padding: 0.5rem 1.25rem;">View Site</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+        <div class="admin-header">
+            <h2>Project Database</h2>
+            <button class="btn btn-primary" onclick="openModal()">+ Add New Poster</button>
+        </div>
+
+        <table class="project-table">
+            <thead>
+                <tr>
+                    <th>Project Title</th>
+                    <th>Category</th>
+                    <th>Client</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminTableBody">
+                </tbody>
+        </table>
+    </main>
+
+    <div class="modal" id="projectModal">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-bottom: 1.5rem;">Add Portfolio Piece</h3>
+            <form id="projectForm">
+                <input type="hidden" id="projectId">
+                
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" id="title" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tagline</label>
+                    <input type="text" id="tagline" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category" class="form-control" required>
+                        <option value="poster design">Poster Design</option>
+                        <option value="branding">Branding</option>
+                        <option value="social media design">Social Media Design</option>
+                        <option value="UI/UX">UI/UX</option>
+                        <option value="motion graphics">Motion Graphics</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Poster Image File</label>
+                    <input type="file" id="thumbnailFile" class="form-control" accept="image/*">
+                    <div id="currentThumbnailUrl" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; word-break: break-all;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Design Process Details</label>
+                    <textarea id="process" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tools Used (Comma separated)</label>
+                    <input type="text" id="tools" class="form-control" placeholder="Adobe Photoshop, Illustrator" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Client Name</label>
+                    <input type="text" id="client" class="form-control" placeholder="Concept Project">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+        const apiUri = '/api/projects';
+        const tableBody = document.getElementById('adminTableBody');
+        const modal = document.getElementById('projectModal');
+        const form = document.getElementById('projectForm');
+
+        document.addEventListener('DOMContentLoaded', loadAdminData);
+
+        async function loadAdminData() {
+            try {
+                const res = await fetch(`${apiUri}?limit=100`);
+                const data = await res.json();
+                
+                tableBody.innerHTML = data.projects.map(p => `
+                    <tr>
+                        <td style="font-weight:600;">${p.title}</td>
+                        <td><span class="badge">${p.category}</span></td>
+                        <td style="color:var(--text-secondary);">${p.client || 'Concept'}</td>
+                        <td class="actions">
+                            <button class="btn-sm btn-edit" onclick="editProject('${p._id}')">Edit</button>
+                            <button class="btn-sm btn-delete" onclick="deleteProject('${p._id}')">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:red;">Failed to load assets.</td></tr>`;
+            }
+        }
+
+        function openModal() {
+            form.reset();
+            document.getElementById('projectId').value = '';
+            document.getElementById('currentThumbnailUrl').innerText = '';
+            document.getElementById('modalTitle').innerText = 'Add Portfolio Piece';
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        async function editProject(id) {
+            try {
+                const res = await fetch(`${apiUri}/${id}`);
+                const p = await res.json();
+                
+                document.getElementById('projectId').value = p._id;
+                document.getElementById('title').value = p.title;
+                document.getElementById('tagline').value = p.tagline;
+                document.getElementById('category').value = p.category;
+                document.getElementById('description').value = p.description;
+                document.getElementById('process').value = p.process;
+                document.getElementById('tools').value = p.tools.join(', ');
+                document.getElementById('client').value = p.client;
+                
+                document.getElementById('currentThumbnailUrl').innerText = `Current File Path: ${p.thumbnail}`;
+                document.getElementById('modalTitle').innerText = 'Modify Project Entry';
+                modal.classList.add('active');
+            } catch (err) {
+                alert('Could not resolve project details.');
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('projectId').value;
+            
+            // Package everything inside a standard Multi-part FormData container
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('tagline', document.getElementById('tagline').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('process', document.getElementById('process').value);
+            formData.append('tools', document.getElementById('tools').value);
+            formData.append('client', document.getElementById('client').value || 'Concept Project');
+            
+            const fileInput = document.getElementById('thumbnailFile');
+            if (fileInput.files[0]) {
+                formData.append('thumbnailFile', fileInput.files[0]);
+            }
+
+            try {
+                let response;
+                if (id) {
+                    response = await fetch(`${apiUri}/${id}`, {
+                        method: 'PUT',
+                        body: formData // Content headers automatically bound by browser
+                    });
+                } else {
+                    response = await fetch(apiUri, {
+                        method: 'POST',
+                        body: formData
+                    });
+                }
+
+                if (response.ok) {
+                    closeModal();
+                    loadAdminData();
+                } else {
+                    alert('Error saving project to workspace.');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        async function deleteProject(id) {
+            if (!confirm('Are you sure you want to remove this project asset?')) return;
+            try {
+                const response = await fetch(`${apiUri}/${id}`, { method: 'DELETE' });
+                if (response.ok) loadAdminData();
+            } catch (err) {
+                alert('Failed to delete asset.');
+            }
+        }
+    </script>
+</body>
+</html>
